@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ОСАГО · Учебный прототип Test &amp; Learn</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Учебный прототип оформления ОСАГО с предварительной ценой, сравнением и сохранением вариантов.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<style>
+/* Insurance quote and operations demo · slate, orange, paper · Test & Learn */
+:root{--ink:#172538;--soft:#59697b;--bg:#f4f6f9;--line:#e1e6eb;--paper:#fff;--orange:#ef631c;--orange-hover:#d54c06;--tint:#fff2e8;--rust:#ae420d;--green:#10785c;--mint:#e7f7ef;--red:#b52236;--rose:#fff0f1;--shadow:0 6px 25px #18335408;--face:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--face);font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button,summary,select,input[type=checkbox]{cursor:pointer}
+button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;transition:background .15s,color .15s}
+button:hover,a{color:var(--rust)}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+svg{flex:none;vertical-align:middle}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{max-width:1136px;margin:auto;padding:0 28px}
+.bar,.row,.between,.actions,nav{display:flex;align-items:center;gap:14px}
+.bar,.between{justify-content:space-between}
+.bar{min-height:79px}
+.brand{font-size:23px;letter-spacing:-.7px;font-weight:850;color:var(--orange);gap:7px}
+.badge,small,.minor{font-size:14px;color:var(--soft)}
+.badge{font-size:12px;letter-spacing:.5px;padding:4px 8px;background:var(--bg);font-weight:600;border-radius:6px;text-transform:uppercase}
+nav{gap:26px}
+nav button{padding:10px 0;color:var(--soft);font-size:14px}
+nav .current{color:var(--ink)}
+nav .current svg,.hot{color:var(--orange)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3vw,38px);line-height:1.16;letter-spacing:-1.15px}
+h2{font-size:22px;letter-spacing:-.5px;line-height:1.25}
+h3{font-size:17px}
+p{color:var(--soft)}
+.heading{margin:36px 0 25px}
+.grid{display:grid;grid-template-columns:1.78fr 1fr;gap:24px;align-items:start}
+.stack{display:grid;gap:20px;min-width:0}
+.panel,dialog{background:var(--paper);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);padding:26px 28px;min-width:0}
+.hero{background:linear-gradient(112deg,#fff3e7,#ffdbb8);position:relative;overflow:hidden;padding:28px 28px 24px;min-height:158px;display:flex;align-items:center}
+.hero div{z-index:1}
+.hero h2{font-size:30px;margin:6px 0}
+.hero p{font-size:15px;color:#66432c}
+.car{width:53%;position:absolute;bottom:0;right:0}
+.policy{padding:0;overflow:hidden}
+.inside{padding:25px 28px}
+.item{display:flex;gap:14px;align-items:center;margin-top:22px}
+.item .label{font-size:14px;color:var(--soft);margin-bottom:2px}
+.item strong{display:block;font-weight:600}
+.pic{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--bg);flex:none;color:var(--soft)}
+.pic.orange{background:var(--tint);color:var(--orange)}
+.outline,.primary,.secondary{padding:13px 18px;border:1px solid var(--line);border-radius:12px;min-height:46px}
+.outline{color:var(--rust);border-color:#f6bc9d;background:var(--paper)}
+.outline:hover{background:var(--tint)}
+.primary{background:var(--orange);color:var(--paper);border-color:transparent;font-size:16px}
+.primary:hover{background:var(--orange-hover);color:var(--paper)}
+.secondary{background:var(--bg);border-color:transparent}
+.secondary:hover{background:var(--line)}
+.wide{width:100%}
+.full{grid-column:1/-1}
+details{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+summary{display:flex;align-items:center;justify-content:space-between;font-weight:600;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'';border:solid currentColor;border-width:0 1.8px 1.8px 0;width:7px;height:7px;transform:rotate(45deg);margin:0 4px 4px 6px;flex:none}
+details[open] summary:after{transform:rotate(225deg);margin-top:7px}
+details p{font-size:15px;margin-top:12px}
+.receipt{position:sticky;top:16px;padding:28px}
+.amount{font-size:42px;font-weight:700;letter-spacing:-1.6px;line-height:1.2;margin:7px 0 23px}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--soft);margin:12px 0;font-size:15px}
+.line b{color:var(--ink);font-weight:600;white-space:nowrap}
+.receipt .primary{margin:23px 0 10px;min-height:54px}
+.receipt .minor{margin-top:16px;text-align:center;font-size:13px}
+.promo{padding:17px;background:var(--tint);border-radius:14px;margin-top:22px}
+.promo details{margin:0;border:none;padding:0}
+.promo summary{font-size:15px;color:var(--rust)}
+.promo p{font-size:14px;margin-top:7px;color:#71432b}
+.rule{margin:22px 0;border-top:1px solid var(--line)}
+.check{accent-color:var(--orange);width:21px;height:21px;flex:none;margin:0}
+footer{padding:25px 0 38px;color:var(--soft);font-size:13px}
+dialog{color:var(--ink);width:min(92vw,535px);max-height:90dvh;box-shadow:0 20px 70px #11203426}
+dialog::backdrop{background:#11203470;backdrop-filter:blur(3px)}
+dialog h2{font-size:25px}
+dialog p{margin:12px 0}
+.close{width:34px;height:34px;border-radius:50%;background:var(--bg);flex:none}
+label.field{display:grid;gap:7px;margin:20px 0;font-weight:600;font-size:15px}
+select,input[type=number]{background:var(--paper);border:1px solid #bec9d4;width:100%;border-radius:11px;padding:13px 14px;font-weight:400;font-size:16px;min-width:0}
+select{appearance:none;padding-right:32px}
+.pick{position:relative}
+.pick:after{content:'';position:absolute;right:17px;top:40%;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);width:7px;height:7px;pointer-events:none}
+.choice{padding:17px 0;border-bottom:1px solid var(--line)}
+.choice p{margin:4px 0 12px}
+.diff{background:var(--mint);padding:14px;border-radius:12px;color:var(--green);font-weight:600}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.variant{border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+.variant:last-child{border-color:var(--orange)}
+.variant b{font-size:22px}
+.variant span{font-size:14px}
+.variant button{margin-top:auto}
+.ops{display:grid;grid-template-columns:1.12fr 1fr;gap:22px;align-items:start}
+.signal{width:100%;border-bottom:1px solid var(--line);padding:17px 10px;text-align:left;justify-content:flex-start;font-size:15px}
+.signal.selected{background:var(--tint);border-radius:10px;color:var(--rust)}
+.level{font-size:13px;font-weight:700;border-radius:6px;background:var(--bg);color:var(--soft);padding:5px 8px;white-space:nowrap}
+.signal .level:last-child{margin-left:auto}
+.good{background:var(--mint);color:var(--green)}
+.bad{background:var(--rose);color:var(--red)}
+.warn{background:var(--tint);color:var(--rust)}
+.sim{padding:18px;border-radius:13px;margin:17px 0}
+.sim p{color:inherit;margin-top:7px;font-size:15px}
+.ops h2{margin-bottom:13px}
+.ops p{font-size:15px}
+.inputs{display:flex;gap:14px}
+.inputs label{flex:1;min-width:0}
+.notice{color:var(--red);background:var(--rose);padding:16px;border-radius:12px;margin:15px 0}
+.actions{flex-wrap:wrap}
+.actions button{flex:1}
+.history{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.history time{color:var(--soft);margin-right:12px}
+@media(max-width:940px){.grid{grid-template-columns:1.4fr 1fr;gap:16px}.ops{grid-template-columns:1fr 1fr}.wrap{padding:0 18px}.panel,.inside{padding:20px}.policy{padding:0}.hero{padding:20px}.hero h2{font-size:25px}.hero p{max-width:175px}.item{margin-top:17px}.badge{display:none}nav{gap:16px}.signal{flex-wrap:wrap}}
+@media(max-width:760px){.grid,.ops{grid-template-columns:1fr}.bar{flex-wrap:wrap;gap:4px;padding-top:14px}.bar>.row{justify-content:space-between;width:100%}.badge{display:block}nav{justify-content:space-between;width:100%;gap:5px}nav button{font-size:14px;gap:5px;padding:13px 0}.heading{margin:23px 0 18px}.receipt{position:static}.stack{gap:16px}.brand{font-size:21px}.hero{min-height:140px}.hero p{max-width:46%}.hero div{width:100%}.car{width:56%}.inside .between{flex-wrap:wrap}.outline{padding:10px 13px}.grid .stack{display:contents}.policy{order:0}.receipt{order:1}.extra{order:2}.wrap{padding:0 14px}.amount{font-size:36px;margin-bottom:15px}.receipt .primary{margin-top:17px}.ops .panel{padding:17px}.signal{padding:12px 6px}dialog{padding:20px}.variant{padding:11px}.variant button{padding:8px;font-size:14px}.heading h1{font-size:28px}.heading{flex-wrap:wrap}.promo{margin-top:14px}}
+@media(max-width:460px){.inside .between button{border:0;padding:0;background:transparent;min-height:26px}.inside .between{gap:7px}.inside .between h2{font-size:20px}.hero{min-height:127px;padding:17px}.item strong{font-size:15px}nav button svg{display:none}.variant b{font-size:19px}.compare{gap:6px}.variant{padding:9px}.variant span{font-size:13px}.heading h1{font-size:26px}.panel,.inside{padding:17px}.policy{padding:0}.item{gap:10px}.signal .level{font-size:12px}.ops .inputs{flex-wrap:wrap}}
+.journey{max-width:780px;margin:32px auto 0}
+.progress{display:flex;gap:8px;margin:12px 0 23px}
+.progress span{flex:1;background:var(--line);height:5px;border-radius:4px}
+.progress .done{background:var(--orange)}
+.journey .hero{min-height:145px}
+.journey .hero h1{font-size:32px;margin-top:8px}
+.journey .car{width:43%}
+.journey .inside{padding:28px 34px}
+.journey h2+ p{margin:8px 0 18px;font-size:15px}
+.journey input:not([type=checkbox]){width:100%;min-width:0;border:1px solid #bec9d4;background:var(--paper);font:inherit;font-weight:400;border-radius:11px;padding:13px 15px;min-height:51px}
+.journey input#plate{font-size:22px;text-transform:uppercase;letter-spacing:1.6px;font-weight:600}
+.journey input[aria-invalid=true]{border-color:var(--red)}
+.journey .modes{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:0 0 20px}
+.modes button{padding:10px 0 12px;color:var(--soft);border-bottom:3px solid transparent}
+.modes button[aria-pressed=true]{color:var(--rust);border-color:var(--orange)}
+.journey .demo{color:var(--rust);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.journey .field{margin:13px 0}
+.journey .duo{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.journey .field small{font-weight:400}
+.journey .info{padding:14px 17px;border-radius:12px;background:var(--bg);margin:16px 0}
+.journey .info p{font-size:14px;margin-top:4px}
+.journey .next{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:10px}
+.journey .primary{min-width:215px}
+.journey .issue{color:var(--red);font-size:15px;margin-top:9px}
+.journey .step{color:var(--soft);font-size:14px}
+.journey .identity{background:#edf4ff;color:#194b99;min-height:50px;border-radius:12px;padding:12px 18px}
+.journey .summary{padding:13px 0;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
+.journey .summary button{color:var(--rust);font-size:14px}
+.journey .summary:last-child{border:0}
+.journey .summary span{font-size:15px}
+.journey details p{line-height:1.55}
+.journey .choice{padding:12px 0}
+.journey strong{overflow-wrap:anywhere}
+@media(max-width:600px){
+ .journey{margin-top:22px}.journey .inside{padding:19px}.journey .hero h1{font-size:24px;max-width:60%}.journey .hero{min-height:118px}.journey .car{width:49%}
+ .journey .duo{display:block}.journey .field{margin:14px 0}
+ .journey .modes{gap:14px;justify-content:space-between}.modes button{font-size:14px}
+ .journey .next{flex-wrap:wrap;gap:15px}.journey .next .primary{flex:1;min-width:155px}
+ .journey .next .demo{flex-basis:100%}.journey .next:has(.demo){flex-direction:column-reverse;align-items:stretch}
+ .journey .step{font-size:13px}.journey .between{gap:6px}.journey .identity{width:100%}
+ .journey .field input,.journey select{font-size:16px}
+}
+
+.journey .field,.journey .pick{min-width:0}
+.journey .duo .field{align-content:start}
+.journey .hero{min-height:130px}
+.journey .hero .car{max-width:305px}
+.journey .info{font-size:15px}
+.journey .info p{margin:5px 0 0}
+.journey .step{flex-wrap:wrap}
+.journey .modes button{min-height:44px}
+.journey .demo{min-height:30px}
+.journey .summary span, .journey summary{overflow-wrap:anywhere}
+@media(max-width:600px){
+ .journey .hero{min-height:100px}
+ .journey .hero h1{max-width:55%}
+ .journey .actions{flex-direction:column;align-items:stretch}
+ .journey .step{font-size:12px}
+ .journey .step span{font-size:12px}
+ .journey .next .primary{padding:12px}
+ .journey .next{margin-top:16px}
+}
+
+.journey .profile{background:var(--mint);border:0;border-radius:12px;padding:12px 16px;margin:17px 0}
+.journey .profile small{color:var(--green);font-weight:500}
+.journey .profile summary:after{color:var(--green)}
+.journey .summary{align-items:center}
+.journey .summary span{font-size:14px}
+.journey .summary button{min-height:32px}
+.journey .field:has(#driver){font-size:18px}
+.journey .field:has(#driver) select{font-size:16px}
+.journey .field:has(#since){margin-bottom:5px}
+.journey input[type=date]{-webkit-appearance:none;text-align:left}
+.journey details .field{font-size:14px}
+@media(max-width:600px){
+ .journey .step{gap:4px}
+ .journey .step span{font-size:12px}
+ .journey .progress{margin-bottom:14px}
+ .journey .inside{padding:17px 18px}
+ .journey .field:has(#since){font-size:14px}
+ .journey .profile{margin:14px 0}
+ .journey .hero h1{font-size:23px}
+ .journey .next .demo{flex-basis:auto}
+}
+@media(max-width:360px){
+ .journey .hero h1{font-size:20px}
+ .journey .step span{font-size:11px}
+ .journey .modes{gap:8px}
+ .journey .next .primary{font-size:15px}
+}
+
+dialog .line b{overflow-wrap:anywhere;white-space:normal;text-align:right}
+.order .bill{padding-bottom:17px;margin-bottom:20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bill b{font-size:23px}
+.order .record{margin:12px 0;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.record summary{overflow-wrap:anywhere}
+.order form>.minor{font-size:13px;margin:12px 0}
+.order .next button[type=button]{color:var(--rust)}
+.journey .role{display:flex;align-items:center;font-size:15px;gap:10px;margin:12px 0}
+.journey .role input{flex-shrink:0}
+.journey .duo .field{margin:7px 0}
+.journey .profile summary{overflow-wrap:anywhere}
+.journey .profile small{font-weight:600}
+.journey .property{font-size:14px;color:var(--soft);margin-top:5px}
+.receipt .estimate{font-size:14px;margin:14px 0 0}
+.receipt .estimate+.primary{margin-top:14px}
+.order .duo{align-items:end}
+@media(max-width:600px){
+ .journey .duo .field{margin:13px 0}
+ .journey .role{font-size:14px}
+ .order .bill b{font-size:20px}
+ .order .bill{gap:7px}
+ .journey .profile .duo{display:grid;grid-template-columns:1fr}
+ .journey .profile .duo{gap:0}
+ .journey .profile .duo .field{margin:6px 0}
+}
+.demo-notice{margin:0;padding:9px 16px;background:#18344c;color:#fff;text-align:center;font-size:14px;line-height:1.45}
+@media(max-width:600px){.demo-notice{font-size:12px;padding:7px 12px}}
+</style></head>
+<body><p class="demo-notice"><strong>Учебный прототип.</strong> Используйте только вымышленные данные. Покупка полиса и оплата недоступны.</p><header><div class="wrap bar">
+<div class="row"><button class="brand" data-act="home" aria-label="Согласие, расчёт ОСАГО"><svg width="37" height="32" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round"><path d="M25 14 16 24A8 8 0 0 1 4 13l6-6q4-4 9-1M15 20l9-10a8 8 0 0 1 12 11l-6 6q-4 4-9 1"/></svg>СОГЛАСИЕ</button><span class="badge">Прототип</span></div>
+<nav id="nav"></nav></div></header>
+<main class="wrap" id="app"></main><div class="wrap"><footer>Прототип для СК «Согласие». Автозаполнение, расчёты и события смоделированы. Используйте учебные данные.</footer></div>
+<dialog id="dialog" aria-labelledby="modalName"></dialog>
+<template id="vehicle">
+<svg style="mask-image:linear-gradient(to right,transparent,black 10%)" class="car" viewBox="0 0 400 190" fill="none" aria-hidden="true">
+<defs>
+<linearGradient id="body" x2=".15" y2="1"><stop stop-color="#ffbf77"/><stop offset=".37" stop-color="#ff8a36"/><stop offset=".58" stop-color="#ef5e21"/><stop offset="1" stop-color="#b73510"/></linearGradient>
+<linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#8f9fac"/><stop offset=".5" stop-color="#455b70"/><stop offset="1" stop-color="#203447"/></linearGradient>
+<g id="wheel"><ellipse rx="25" ry="27" fill="#192633"/><ellipse rx="18" ry="20" fill="#8597a5"/><ellipse rx="15" ry="17" fill="#314253"/><path d="M0-16V16M-14 0H14M-10-12 10 12M-10 12 10-12" stroke="#cfdae2" stroke-width="4"/><circle r="5" fill="#95a7b5"/></g>
+</defs>
+<circle cx="266" cy="117" r="104" fill="#ffb881"/>
+<path fill="#ffe2c8" d="M0 130 74 77l21 8 56-46 60 51 20-8 39 27 66-59 70 48v92H0Z"/>
+<path d="M0 148 77 103l23 8 49-36 80 53 73-36 18 2 80-31v127H0Z" fill="#f3b489"/>
+<path d="M0 161Q90 126 197 141T400 130V190H0Z" fill="#fdd1ac"/>
+<ellipse cx="198" cy="160" rx="157" ry="9" fill="#6c381e" opacity=".18"/>
+<path d="M57 124 90 104l202-22 60 27-9 29-65 12-140 6-84-7Z" fill="#172635"/>
+<use href="#wheel" x="90" y="130"/><use href="#wheel" x="162" y="136"/><use href="#wheel" x="311" y="125"/>
+<path d="M42 136 43 118Q44 103 64 96L116 85 168 55Q183 45 226 46Q265 46 307 74L347 80 355 96 357 119 341 131Q339 95 310 94Q280 94 280 134L193 145Q191 105 161 105Q131 105 129 148L58 146Q42 145 42 136Z" fill="url(#body)" stroke="#b84219" stroke-width="1.5"/>
+<path d="m122 85 51-29q15-7 47-5l-41 31Z" fill="url(#glass)"/>
+<path d="M190 82 227 51Q258 50 298 75Z" fill="url(#glass)"/>
+<path d="m247 51 3 28M188 83 180 97 195 136M250 80 254 131M298 75l-5 21" stroke="#8f3317" stroke-width="1.2"/>
+<path d="m247 52 3 27" stroke="#192735" stroke-width="6"/>
+<path d="M55 103q48-10 86-6l39-13 151-9M195 127l84-10" stroke="#ffd296" stroke-width="2"/>
+<path d="M46 111 64 118 105 119 119 113 108 127 63 126Z" fill="#202c39"/>
+<path d="M47 109 64 115l-9-10-6 1Zm61 7 11-11 30-4-16 12Z" fill="#fff6d7" stroke="#994120"/>
+<path d="M44 130q36 8 82 1l-4 11-72-2Z" fill="#273544"/>
+<path d="m319 85 32-2 2 12-18 1Z" fill="#b41f1f"/>
+<path d="M191 85q-3-13 12-10l7 6-5 5Z" fill="#e36124" stroke="#a5411d"/>
+<path d="m229 91 10-1m27-2 9-1" stroke="#94361b" stroke-width="3" stroke-linecap="round"/>
+<path d="M61 128h37v9H61Z" fill="#f7f8f6"/>
+</svg></template>
+<script>
+const app=document.querySelector('#app'), nav=document.querySelector('#nav'), modal=document.querySelector('#dialog')
+const paths={
+car:'M3 11l2-6h14l2 6M2 12l1-1h18l1 1v6H2zM5 18v2m14-2v2M5 14h2m10 0h2',
+book:'M6 3h12v18l-6-4-6 4z',
+pulse:'M2 12h5l4-9 3 17 4-8h4',
+date:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4',
+people:'M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 4q6 3 0 6m2 4q4 1 4 6',
+edit:'M15 5l4 4M4 20l5-1L21 7l-4-4L5 15z',
+percent:'M5 19 19 5M7 9a2 2 0 1 0 0-4 2 2 0 1 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 1 0 0 4',
+shield:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-5',
+x:'M5 5l14 14M19 5 5 19',check:'M4 12l5 5L20 6'}
+function icon(name,size=20){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'}
+const money=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₽'
+const button=(act,txt,cls='')=>`<button data-act="${act}" class="${cls}">${txt}</button>`
+const line=(key,val)=>`<div class="line"><span>${key}</span><b>${val}</b></div>`
+const item=(i,key,val)=>`<div class="item"><div class="pic">${icon(i,23)}</div><div><div class="label">${key}</div><strong>${val}</strong></div></div>`
+const drivers=['1 водитель','2 водителя','3 водителя','Без ограничений']
+const months=[12,6,3]
+const prices=[[8460,5922,4230],[9730,6811,4865],[10980,7686,5490],[14820,10374,7410]]
+const base=q=>Math.round(prices[q.driver][months.indexOf(q.months)]*getCar(q).factor*([1,.96,.89][q.city]||1))
+const total=q=>base(q)+(q.extra?990:0)
+const initial={driver:0,months:12,extra:false}
+let retryDraft=false,quote={...initial},draft,view='form',saved=[],persistent=true
+const key='tl-osago-example-1'
+try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(q=>prices[q.driver]&&months.includes(q.months)&&typeof q.extra==='boolean'&&Number.isFinite(q.time))}catch{persistent=false}
+const same=(a,b)=>a.driver===b.driver&&a.months===b.months&&a.extra===b.extra&&getCar(a)===getCar(b)&&getCity(a)===getCity(b)&&getStart(a)===getStart(b)&&!a.other===!b.other&&!a.separate===!b.separate
+function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{persistent=false}}
+function popup(name,html){
+ modal.innerHTML=`<div class="between"><h2 id="modalName">${name}</h2><button class="close" aria-label="Закрыть" data-act="close">${icon('x')}</button></div>${html}`
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+const vehicles=[
+ {name:'Kia Rio',year:2021,hp:123,factor:1},
+ {name:'Hyundai Solaris',year:2020,hp:100,factor:.92},
+ {name:'Škoda Octavia',year:2022,hp:150,factor:1.12}
+]
+const cities=['Москва','Санкт-Петербург','Казань']
+const getCar=q=>vehicles[q.car]||vehicles[0]
+const getCity=q=>cities[q.city]||cities[0]
+const getStart=q=>/^\d{4}-\d{2}-\d{2}$/.test(q.start||'')?q.start:'2026-12-20'
+const formatDay=date=>date.toLocaleDateString('ru-RU')
+function term(q){
+ const first=new Date(getStart(q)+'T12:00')
+ const end=new Date(first.getFullYear()+1,first.getMonth(),first.getDate()-1)
+ return formatDay(first)+' — '+formatDay(end)
+}
+const examples=[
+ {name:'Иванов Иван Сергеевич',birth:'1990-04-12',sex:0,licence:'00 00 123456',issued:'2024-06-10',since:'2014-06-10'},
+ {name:'Петрова Анна Игоревна',birth:'1995-03-11',sex:1,licence:'00 00 234567',issued:'2026-03-01',since:'2016-03-01'},
+ {name:'Смирнов Виктор Олегович',birth:'1999-02-14',sex:0,licence:'00 00 345678',issued:'2019-08-03',since:'2019-08-03'}
+]
+function driverDefaults(){
+ const fields={sex:0,issued:'',other:0,separate:0}
+ for(let i=1;i<=2;i++)for(const [k,v] of Object.entries(examples[i]))fields[k+i]=v
+ return fields
+}
+function personalInputs(suffix=''){
+ const f=formData
+ return inputField('name'+suffix,'Фамилия, имя и отчество','maxlength="100" placeholder="Иванов Иван Иванович"')+
+ '<div class="duo">'+inputField('birth'+suffix,'Дата рождения','type="date"')+selector('sex'+suffix,'Пол',[[0,'Мужской'],[1,'Женский']],f['sex'+suffix])+'</div>'+
+ '<div class="duo">'+inputField('licence'+suffix,'Серия и номер прав','maxlength="12" inputmode="numeric" placeholder="00 00 123456"')+inputField('issued'+suffix,'Дата выдачи прав','type="date"')+'</div>'
+}
+function experience(suffix=''){
+ return inputField('since'+suffix,'Когда открыли категорию B?','type="date"','Дата начала стажа, даже если права менялись.')
+}
+function checkDrivers(f){
+ if(f.driver===3)return true
+ for(let i=0;i<=f.driver;i++){
+  const suffix=i||''
+  const read=k=>f[k+suffix]
+  function invalid(msg,id){
+   const el=document.getElementById(id+suffix)
+   const details=el.closest('details')
+   if(details)details.open=true
+   problem('Водитель '+(i+1)+'. '+msg,id+suffix)
+   return false
+  }
+  if(read('name').trim().split(/\s+/).length<2)return invalid('Укажите фамилию и имя.','name')
+  if(!read('birth')||read('birth')>'2008-12-16'||read('birth')<'1900-01-01')return invalid('Проверьте дату рождения.','birth')
+  if(!/^\d{10}$/.test(read('licence').replace(/\s/g,'')))return invalid('В учебном примере укажите 10 цифр из прав.','licence')
+  if(!read('issued')||read('issued')>'2026-12-16'||read('issued')<=read('birth'))return invalid('Проверьте дату выдачи удостоверения.','issued')
+  if(!read('since'))return invalid('Укажите дату открытия категории B.','since')
+  if(read('since')>read('issued')||+read('since').slice(0,4)<+read('birth').slice(0,4)+16)return invalid('Проверьте начало стажа и дату выдачи прав.','since')
+ }
+ return true
+}
+function beginOrder(){
+ const f=formData
+ f.other=quote.other||0
+ f.separate=quote.separate||0
+ if(quote.driver!==3&&!f.method){fillProfile();f.since=examples[0].since;f.method='manual'}
+ if(!f.docs||f.docsCar!==getCar(quote).name){
+  f.docsCar=getCar(quote).name
+  f.docs={...f.docs,kind:f.mode==='manual'?1:0,docNo:'00 00 123456',docDate:'2025-03-15',bodyId:['Z94C241BBMR123456','Z94K241CBLR123456','XW8ZZZNE0NN123456'][vehicles.indexOf(getCar(quote))],reg:f.mode==='manual'?'':'А 123 ВС 777'}
+ }
+ if(!f.people){
+  f.people={holderName:'Орлова Мария Петровна',holderBirth:'1989-03-10',holderPassport:'00 00 000001',holderIssued:'2019-07-12',holderOffice:'Учебный отдел № 1',holderAddress:'ул. Примерная, д. 1, кв. 2',
+  ownerName:'Кузнецов Андрей Викторович',ownerBirth:'1985-06-08',ownerPassport:'00 00 000002',ownerIssued:'2025-08-11',ownerOffice:'Учебный отдел № 2',ownerAddress:'ул. Примерная, д. 4, кв. 5',email:'demo@example.org',phone:'+7 000 000-00-00'}
+ }
+ if(f.people.cityKey!==getCity(quote)){
+  f.people.cityKey=getCity(quote)
+  f.people.ownerCity=cities.indexOf(getCity(quote))
+  f.people.holderCity=cities.indexOf(getCity(quote))
+ }
+ orderPage(1)
+}
+let orderStep=1
+function orderPage(n){
+ view=clientPage='order'
+ orderStep=n
+ modal.close()
+ render()
+ window.scrollTo(0,0)
+}
+function docField(id,label,attrs='',optional=false){
+ const value=(orderStep===1?formData.docs:formData.people)[id]
+ return `<label class="field">${label}<input autocomplete="off" id="${id}" value="${escapeValue(value)}" ${optional?'':'required'} ${attrs}></label>`
+}
+function personCard(who,title){
+ const f=formData,p=f.people
+ const reuse=who==='holder'&&quote.driver!==3&&!f.separate
+ const name=reuse?f.name:p[who+'Name']
+ const city=who==='owner'||!f.other?'ownerCity':'holderCity'
+ return `<details class="record"><summary><span><small>${title}</small><br>${escapeValue(name)||'Укажите ФИО'}</span></summary>
+ ${reuse?`<p>ФИО и дата рождения (${formatDay(new Date(f.birth+'T12:00'))}) взяты из данных первого водителя.</p>`:docField(who+'Name','ФИО')+docField(who+'Birth','Дата рождения','type="date" max="2008-12-16"')}
+ <div class="duo">${docField(who+'Passport','Серия и номер паспорта','inputmode="numeric" pattern="[0-9 ]{10,12}" maxlength="12"')}${docField(who+'Issued','Дата выдачи','type="date" max="2026-12-16"')}</div>
+ ${docField(who+'Office','Кем выдан')}
+ ${selector(city,'Город регистрации',cities.map((t,i)=>[i,t]),p[city])}
+ ${docField(who+'Address','Улица, дом, квартира')}</details>`
+}
+function orderScreen(){
+ const f=formData,d=f.docs,p=f.people,first=orderStep===1
+ const price=money(total(quote))
+ const vehicle=`<h2>Документ на автомобиль</h2><p>Проверьте учебные данные по СТС или ПТС.</p>
+ ${selector('kind','Тип документа',[[0,'СТС'],[1,'ПТС'],[2,'ЭПТС']],d.kind)}
+ <div class="duo">${docField('docNo',d.kind===2?'Номер ЭПТС':'Серия и номер','maxlength="20"')}${docField('docDate','Дата выдачи','type="date" max="2026-12-16"')}</div>
+ <div class="duo">${docField('bodyId','VIN','maxlength="17" pattern="[A-HJ-NPR-Z0-9]{17}"')}${docField('reg',d.kind?'Госномер, если есть':'Госномер','maxlength="12"',!!d.kind)}</div>`
+ const people=first?'':`<h2>Проверьте данные для полиса</h2><p>Учебные паспорта и адреса уже подставлены. Раскройте карточку, чтобы их изменить.</p>
+ ${personCard('holder',f.other?'Страхователь':'Страхователь и собственник')}
+ ${f.other?personCard('owner','Собственник'):''}
+ <div class="duo">${docField('email','Электронная почта для полиса','type="email"')}${docField('phone','Телефон страхователя','type="tel" minlength="10"')}</div>
+ <div id="changeNote" role="status"></div>`
+ app.innerHTML=`<div class="journey"><div class="between step"><b>Оформление · Шаг ${orderStep} из 2</b><span>${first?'Дальше — паспорт и связь':'Дальше — проверка'}</span></div>
+ <div class="progress"><span class="done"></span><span class="${first?'':'done'}"></span></div>
+ <section class="panel order"><div class="between bill"><div><strong>${getCar(quote).name} · ОСАГО</strong><p class="minor">${getCity(quote)} · ${term(quote)}</p></div><b>${price}</b></div>
+ <form id="orderForm" novalidate>${first?vehicle:people}
+ <p class="minor">Демо · не вводите реальные данные. Документы и контакты не сохраняются в «Моих расчётах».</p>
+ <div role="alert" class="issue" id="issue"></div>
+ <div class="next"><button type="button" data-act="${first?'returnQuote':'prevOrder'}">${first?'К расчёту':'Назад'}</button>
+ <button type="submit" class="primary">${first?'К данным страхователя':'Проверить и продолжить'}</button></div></form></section></div>`
+ if(!first)updateOrderPrice()
+}
+function updateOrderPrice(){
+ const city=formData.people.ownerCity
+ const revised={...quote,city}
+ const changed=getCity(revised)!==getCity(quote)
+ document.querySelector('#changeNote').innerHTML=changed?`<div class="info"><strong>Изменился город регистрации собственника</strong><p>${getCity(quote)} → ${getCity(revised)}. Новая сумма с учётом территории — ${money(total(revised))} вместо ${money(total(quote))}.</p></div>`:''
+ document.querySelector('#orderForm .primary').textContent=changed?'Принять новую сумму':'Проверить и продолжить'
+}
+app.addEventListener('input',e=>{
+ if(view!=='order')return
+ const el=e.target,obj=orderStep===1?formData.docs:formData.people
+ if(!Object.hasOwn(obj,el.id))return
+ obj[el.id]=el.tagName==='SELECT'?Number(el.value):el.value
+ el.removeAttribute('aria-invalid')
+ document.querySelector('#issue').textContent=''
+ if(el.id==='ownerCity')updateOrderPrice()
+})
+app.addEventListener('change',e=>{
+ if(view==='order'&&e.target.id==='kind'){
+  const d=formData.docs
+  if(['00 00 123456','000000000000001'].includes(d.docNo))d.docNo=d.kind===2?'000000000000001':'00 00 123456'
+  orderScreen()
+ }
+})
+app.addEventListener('submit',e=>{
+ if(e.target.id!=='orderForm')return
+ e.preventDefault()
+ for(const field of e.target.querySelectorAll('input')){
+  if(!field.value.trim()&&field.required||!field.validity.valid){
+   const card=field.closest('details')
+   if(card)card.open=true
+   return problem('Проверьте поле «'+field.labels[0].firstChild.textContent+'».',field.id)
+  }
+ }
+ if(orderStep===1)return orderPage(2)
+ if(states[0].active)return problem('Проверка расчёта недоступна. Данные остались в форме.')
+ quote.city=formData.city=formData.people.ownerCity
+ formData.people.cityKey=getCity(quote)
+ orderScreen()
+ if(states[3].active)return showFailure(3)
+ payment()
+})
+
+function seedForm(){
+ return {...driverDefaults(),mode:'plate',plate:'',vin:'',car:0,city:0,start:'2026-12-20',months:12,driver:0,method:'',name:'',birth:'',licence:'',since:'',found:false}
+}
+let formData=seedForm(),step=1,calculated=false,clientPage='form'
+const escapeValue=v=>String(v).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function inputField(id,label,attrs='',hint=''){
+ return `<label class="field">${label}<input id="${id}" value="${escapeValue(formData[id])}" autocomplete="off" ${attrs}>${hint?'<small>'+hint+'</small>':''}</label>`
+}
+function openStep(n){
+ step=n
+ clientPage='form'
+ view='form'
+ modal.close()
+ render()
+ window.scrollTo(0,0)
+}
+function problem(message,id){
+ const box=document.querySelector('#issue')
+ box.textContent=message
+ if(id){
+  const field=document.getElementById(id)
+  field.setAttribute('aria-invalid','true')
+  field.focus()
+ }
+ box.scrollIntoView({block:'nearest'})
+}
+function firstScreen(){
+ const f=formData
+ const options=[['plate','Госномер'],['vin','VIN'],['manual','Без номера']]
+ const methods=options.map(([id,text])=>`<button data-act="mode:${id}" aria-pressed="${f.mode===id}">${text}</button>`).join('')
+ let fields
+ if(f.mode==='manual'){
+  fields=selector('car','Марка и модель',vehicles.map((v,i)=>[i,v.name+' · '+v.year+' г.']),f.car)+'<p class="minor">Для ручного выбора доступны три учебных автомобиля.</p>'
+ }else{
+  const plate=f.mode==='plate'
+  fields=inputField(f.mode,plate?'Госномер автомобиля':'VIN автомобиля',plate?'placeholder="А 123 ВС 777" maxlength="12"':'placeholder="17 символов" maxlength="17" autocapitalize="characters"','Используйте учебный пример вместо реальных данных.')
+  fields+=button('example',plate?'Подставить А 123 ВС 777':'Подставить пример VIN','demo')
+ }
+ return `<h2>Как найти автомобиль?</h2><p>${f.mode==='manual'?'Выберите автомобиль из списка.':'Марку, модель, год и мощность найдём автоматически.'}</p>
+ <div class="modes">${methods}</div>${fields}
+ <div class="issue" role="alert" id="issue"></div>
+ <div class="next">${button('sample','Показать пример расчёта','demo')}${button('find',f.mode==='manual'?'Продолжить':'Найти автомобиль','primary')}</div>
+ <details><summary>Что подготовить для расчёта?</summary><p>Госномер или VIN, город регистрации собственника и права водителей. Если номера ещё нет, выберите машину вручную. Для оформления после расчёта понадобятся СТС или ПТС, паспорта собственника и страхователя, телефон и электронная почта.</p></details>`
+}
+function secondScreen(){
+ const f=formData,v=getCar(f)
+ return `<div class="between"><h2>${v.name}</h2>${button('step:1','Изменить','demo')}</div>
+ <p class="minor">${v.year} год · ${v.hp} л. с. · ${f.found?'По '+(f.mode==='vin'?'VIN':'госномеру'):'Выбрано вручную'}</p>
+ <p class="property">Категория B · физическое лицо · личные поездки</p>
+ <div class="duo">${selector('city','Город регистрации собственника',cities.map((city,i)=>[i,city]),f.city)}
+ ${inputField('start','Начало действия полиса','type="date" min="2026-12-17" max="2027-02-14"','С 17.12.2026 по 14.02.2027')}</div>
+ ${selector('months','Использование автомобиля',months.map(n=>[n,n===12?'Весь год':n+' мес. с начала договора']),f.months)}
+ <p class="minor" id="dates">Договор на год · ${term(f)}</p>
+ <label class="role"><input type="checkbox" class="check" id="other" ${!f.other?'checked':''}>Я оформляю полис на свою машину</label>
+ <p class="minor" id="roleHint">${f.other?'Укажите город регистрации собственника. Его паспортные данные добавите после расчёта.':'Вы одновременно собственник и страхователь. Паспорт понадобится после расчёта.'}</p>
+ <div class="issue" role="alert" id="issue"></div>
+ <div class="next">${button('step:1','Назад')}${button('toDrivers','К водителям','primary')}</div>`
+}
+function driverScreen(){
+ const f=formData
+ let data=''
+ if(f.driver===3)data='<div class="info">Для полиса без ограничений перечислять водителей не нужно. Сведения о страхователе и собственнике проверим при оформлении.</div>'
+ else if(!f.method)data=`<h3>Как заполнить данные?</h3><p class="minor" style="margin:7px 0 15px">Из Госуслуг подставим данные водителя. Стаж и страховая история влияют на цену.</p>
+ <div class="actions">${button('esia','Заполнить через Госуслуги','identity')}${button('manualDriver','Ввести вручную','secondary')}</div>
+ <p class="minor" style="margin-top:12px">Учебный сценарий без входа в аккаунт.</p>`
+ else {
+ const loaded=f.method==='esia'
+ data=loaded?`<details class="profile"><summary><span><small>Из Госуслуг · проверить данные</small><br>${escapeValue(f.name)||'Укажите имя'}</span></summary>${personalInputs()}</details>`:
+ `<p class="minor">Используйте учебные данные.</p>${personalInputs()}`
+ data+=experience()
+ data+=button('fillDriver',loaded?'Подставить 10.06.2014':'Заполнить учебный пример','demo')
+ }
+ if(f.driver!==3){
+  for(let i=1;i<=f.driver;i++){
+   data+=`<details class="profile"><summary><span><small>Водитель ${i+1} · учебный профиль</small><br>${escapeValue(f['name'+i])||'Укажите имя'}</span></summary>${personalInputs(i)}${experience(i)}</details>`
+  }
+  data+=`<label class="role"><input type="checkbox" class="check" id="separate" ${!f.separate?'checked':''}>Первый водитель — страхователь</label>`
+ }
+ return `${selector('driver','Кто будет за рулём?',drivers.map((v,i)=>[i,v]),f.driver)}
+ ${data}<div class="issue" role="alert" id="issue"></div>
+ <div class="next">${button('step:2','Назад')}${f.driver===3||f.method?button('price','Узнать стоимость','primary'):''}</div>`
+}
+function showJourney(){
+ const titles=['Автомобиль','Условия полиса','Водители']
+ const content=[firstScreen,secondScreen,driverScreen][step-1]()
+ const f=formData
+ app.innerHTML=`<div class="journey"><div class="between step"><b>ОСАГО · Шаг ${step} из 3</b><span>${step===3?'Дальше — цена':'Дальше — '+titles[step].toLowerCase()}</span></div>
+ <div class="progress">${titles.map((v,i)=>'<span class="'+(i<step?'done':'')+'"></span>').join('')}</div>
+ <section class="panel policy"><div class="hero"><div><p>Расчёт ОСАГО</p><h1>${titles[step-1]}</h1></div>${document.querySelector('#vehicle').innerHTML}</div>
+ <div class="inside">${step===3?`<div class="summary" style="margin-bottom:20px;padding-top:0"><span>${getCar(f).name} · ${getCity(f)} · ${f.months} мес. езды</span>${button('step:2','Изменить')}</div>`:''}${content}</div></section></div>`
+}
+app.addEventListener('input',e=>{
+ if(view!=='form')return
+ const field=e.target
+ if(!Object.hasOwn(formData,field.id))return
+ formData[field.id]=field.type==='checkbox'?Number(!field.checked):field.tagName==='SELECT'?Number(field.value):field.value
+ if(field.id==='other')document.querySelector('#roleHint').textContent=formData.other?'Укажите город регистрации собственника. Его паспортные данные добавите после расчёта.':'Вы одновременно собственник и страхователь. Паспорт понадобится после расчёта.'
+ field.removeAttribute('aria-invalid')
+ document.querySelector('#issue').textContent=''
+ if(field.id==='start')document.querySelector('#dates').textContent=field.value&&field.validity.valid?'Договор на год · '+term(formData):'Укажите доступную дату начала.'
+})
+app.addEventListener('change',e=>{
+ if(view==='form'&&e.target.id==='driver')showJourney()
+})
+function findCar(){
+ const f=formData
+ if(f.mode!=='manual'){
+  const plate=f.mode==='plate'
+  const value=f[f.mode].replace(/[\s-]/g,'').toUpperCase()
+  if(!value)return problem(plate?'Введите госномер или выберите «Без номера».':'Введите VIN или выберите «Без номера».',f.mode)
+  if(plate&&!/^[АВЕКМНОРСТУХABEKMHOPCTYX]\d{3}[АВЕКМНОРСТУХABEKMHOPCTYX]{2}\d{2,3}$/.test(value))return problem('Проверьте формат номера, например А 123 ВС 777.',f.mode)
+  if(!plate&&!/^[A-HJ-NPR-Z0-9]{17}$/.test(value))return problem('Нужны 17 цифр и латинских букв, кроме I, O и Q.',f.mode)
+  if(states[2].active&&states[2].source==='Госномер / VIN')return problem('Поиск временно недоступен. Выберите «Без номера» и укажите модель вручную.')
+  if(!['А123ВС777','A123BC777','Z94C241BBMR123456'].includes(value))return problem('В демо доступен только учебный номер. Подставьте пример или выберите «Без номера».')
+  f.car=0
+ }
+ f.found=f.mode!=='manual'
+ openStep(2)
+}
+function priceFromForm(){
+ const f=formData
+ if(!checkDrivers(f))return
+ if(states[0].active)return problem('Сервис расчёта временно недоступен. Данные остались в форме. Повторите попытку позже.')
+ quote={driver:f.driver,other:f.other,separate:f.driver===3?1:f.separate,months:f.months,car:f.car,city:f.city,start:f.start,extra:calculated&&quote.extra}
+ calculated=true
+ retryDraft=false
+ view=clientPage='home'
+ render()
+ window.scrollTo(0,0)
+}
+function fillProfile(){
+ Object.assign(formData,{...examples[0],since:''})
+}
+
+app.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||e.isComposing||view!=='form'||e.target.tagName!=='INPUT')return
+ e.preventDefault()
+ if(step===1)findCar()
+ else if(step===3)priceFromForm()
+})
+function navigation(){
+ nav.innerHTML=[['home','car','Расчёт'],['saved','book','Мои расчёты'+(saved.length?' ('+saved.length+')':'')],['ops','pulse','Мониторинг']].map(([v,i,t])=>button(v,icon(i)+t,v===(['form','order'].includes(view)?'home':view)?'current':'')).join('')
+}
+function render(){
+ navigation()
+ if(view==='order')return orderScreen()
+ if(view==='form')return showJourney()
+ if(view==='ops')return dashboard()
+ if(view==='saved')return archive()
+ const q=quote
+ app.innerHTML=`<div class="heading between"><h1>Ваш расчёт ОСАГО</h1>${button('revise','Изменить данные','outline')}</div>
+ <div class="grid"><div class="stack">
+ <section class="panel policy"><div class="hero"><div><p>Автомобиль</p><h2>${getCar(q).name}</h2><p>${getCar(q).year} год · ${getCar(q).hp} л. с. · ${getCity(q)}</p></div>${document.querySelector('#vehicle').innerHTML}</div>
+ <div class="inside"><div class="between"><h2>Условия полиса</h2>${button('edit',icon('edit',18)+'Изменить и пересчитать','outline')}</div>
+ ${item('date','Срок действия · 1 год',term(q))}
+ ${item('people','Допущены к управлению',drivers[q.driver])}
+ ${item('car','Использование автомобиля',q.months===12?'Весь год':q.months+' мес. с '+formatDay(new Date(getStart(q)+'T12:00')))}
+ <details><summary>Что покрывает ОСАГО</summary><p>Если вы виноваты в ДТП, полис покрывает вашу ответственность перед потерпевшими. Лимиты на каждого потерпевшего</p>
+ ${line('Вред имуществу','до 400 000 ₽')}${line('Вред жизни и здоровью','до 500 000 ₽')}<p>Ремонт собственного автомобиля виновника в покрытие ОСАГО не входит.</p></details></div></section>
+ <section class="panel extra"><h2>Дополнительная защита</h2><label class="item"><input type="checkbox" class="check" id="add" ${q.extra?'checked':''}><span><strong>Помощь на дороге · 990 ₽</strong><small>Эвакуация или запуск двигателя. Пример услуги на год.</small></span></label></section></div>
+ <aside class="panel receipt"><p>Предварительная стоимость</p><div class="amount">${money(total(q))}</div>
+ ${line('Полис ОСАГО',money(base(q)))}${line(q.extra?'Помощь на дороге':'Дополнительные услуги',q.extra?'990 ₽':'0 ₽')}
+ <details><summary>Как рассчитана цена</summary><p>В примере учтены автомобиль, город собственника, сезон и выбранный состав водителей. Реальный расчёт учитывает возраст, стаж и страховую историю каждого указанного водителя. Демо не запрашивает КБМ и использует условные цены для готовых профилей.</p>
+ ${line('За полный год',money(base({...q,months:12})))}${q.months===12?'':line('Сезонное использование','−'+money(base({...q,months:12})-base(q)))}<p>Цены в прототипе условные.</p></details>
+ <p class="estimate">Далее проверим документы и контакты. Если сумма изменится, покажем причину до оплаты.</p>
+ ${button('pay',pendingOrder?'Проверить статус выпуска':'Продолжить оформление','primary wide')}
+ ${button('save',icon('book',18)+(saved.some(v=>same(v,q))?'Расчёт сохранён':'Сохранить расчёт'),'secondary wide')}
+ <div class="promo"><details><summary><span>${icon('percent',19)} Пример кешбэка · 2 000 ₽</span></summary><p>Для участия нужен полис «Согласия» и новая дебетовая карта «Ренессанс Банка». При отсутствии действующих карт банка на старте акции оформите карту по её правилам и совершите покупки от 2 000 ₽ до 31.12.2026.</p><p><a href="https://www.soglasie.ru/promotions/cashback_2000/" target="_blank" rel="noopener">Условия акции на сайте «Согласия»</a></p></details><p>Бонус за покупки по карте банка. Сумма к оплате не меняется.</p></div></aside></div>`
+}
+
+
+function selector(id,title,opts,current){
+ return `<label class="field">${title}<span class="pick"><select id="${id}">${opts.map(([v,t])=>`<option value="${v}" ${v===current?'selected':''}>${t}</option>`).join('')}</select></span></label>`
+}
+function edit(){
+ popup('Изменить расчёт',`<p>${getCar(draft).name} · ${getCity(draft)} · ${getCar(draft).hp} л. с.</p>
+ ${selector('driver','Кто будет за рулём',drivers.map((v,i)=>[i,v]),draft.driver)}
+ ${selector('period','Использование в течение года',months.map(n=>[n,n===12?'Весь год':n+' мес. с начала договора']),draft.months)}
+ <p class="minor">Для сравнения используются учебные профили водителей. Срок договора — ${term(draft)}.</p>
+ ${button('recalc','Пересчитать и сравнить','primary wide')}<p role="status" id="hint"></p>`)
+}
+function variant(q,label,action){
+ return `<div class="variant"><strong>${label}</strong><b>${money(total(q))}</b><span>${getCar(q).name} · ${getCity(q)}</span><span>с ${formatDay(new Date(getStart(q)+'T12:00'))}</span><span>${drivers[q.driver]}</span><span>${q.months} мес. езды</span><span>${q.extra?'С помощью на дороге':'Без допуслуг'}</span>${button(action,action==='apply'?'Выбрать новый':'Оставить свой',action==='apply'?'primary':'secondary')}</div>`
+}
+function compare(){
+ const change=total(draft)-total(quote)
+ popup('Сравнение расчётов',`<div class="compare">${variant(quote,'Текущий','close')}${variant(draft,'Новый','apply')}</div>
+ <p class="diff">${change?'Новый вариант '+(change>0?'дороже':'дешевле')+' на '+money(Math.abs(change)):'Итоговая цена совпадает'}</p>
+ ${button('backedit','Изменить параметры','wide secondary')}`)
+}
+function archive(){
+ app.innerHTML=`<div class="heading between"><h1>Мои расчёты</h1>${button('home','К текущему расчёту','outline')}</div>
+ <section class="panel"><p>${persistent?'Расчёты доступны в этом браузере на этом устройстве.':'Хранилище недоступно. Расчёты сохраняются до закрытия страницы.'}</p>
+ ${saved.map((q,i)=>`<div class="choice"><div class="between"><strong>${getCar(q).name} · ${getCity(q)}</strong><b>${money(total(q))}</b></div><p>${term(q)}</p><p>${drivers[q.driver]} · ${q.months} мес. езды · ${q.extra?'С помощью на дороге':'Без допуслуг'}</p><p class="minor">Сохранено ${new Date(q.time).toLocaleString('ru-RU')}</p>
+ <div class="actions">${button('open:'+i,'Продолжить','primary')}${button('compare:'+i,'Сравнить','secondary')}${button('delete:'+i,'Удалить')}</div></div>`).join('')||'<div class="rule"></div><p>Пока нет сохранённых вариантов. Нажмите «Сохранить расчёт» на экране тарифа.</p>'}</section>`
+}
+function save(){
+ if(!saved.some(v=>same(v,quote))){saved.unshift({...quote,time:Date.now()});persist()}
+ render()
+ popup('Расчёт сохранён',`<p>${getCar(quote).name} · ${drivers[quote.driver]} · ${money(total(quote))}</p><p>${persistent?'Чтобы вернуться к оформлению, откройте «Мои расчёты» в этом браузере на том же устройстве.':'Доступ к хранилищу закрыт. Вариант доступен до обновления страницы.'}</p>${button('saved','Мои расчёты','primary wide')}`)
+}
+function payment(){
+ popup('Проверка перед оплатой',`<p>Учебная проверка завершена. Деньги не списываются.</p>
+ ${line('Собственник',quote.other?'Другой человек':'Страхователь')}
+ ${line('Место регистрации',getCity(quote))}
+ ${line('Отправка полиса',escapeValue(formData.people.email))}
+ <p class="minor">Данные и итоговая цена доступны для проверки до оплаты.</p>${line(getCar(quote).name+', ОСАГО',money(base(quote)))}${line('Водители',drivers[quote.driver])}${line('Использование',quote.months+' мес.')}${quote.extra?line('Помощь на дороге','990 ₽'):''}
+ <div class="rule"></div>${button('charge','Оплатить '+money(total(quote))+' · демо','primary wide')}<p class="minor">Дополнительный кешбэк банка зависит от выполнения условий акции.</p>`)
+}
+const rules=[
+ {name:'Расчёт тарифа',owner:'Дежурный калькулятора',min:20,pct:20,window:10,fix:'Сверить ответы сервиса расчёта, ошибки показа цены и время последнего релиза.',client:'Не удалось пересчитать стоимость. Введённые параметры сохранены.'},
+ {name:'Доступность формы',owner:'Дежурный сайта',limit:2,unit:'Сбоев подряд',condition:'Две неудачные проверки формы подряд. Контрольный браузер открывает её каждые 2 минуты.',fix:'Проверить загрузку страницы, скриптов и переход к данным автомобиля.'},
+ {name:'Автозаполнение',owner:'Команда интеграций',min:20,pct:15,window:15,low:true,fix:'Проверить доступность поставщика данных и переход на ручной ввод.'},
+ {name:'Платежи',owner:'Дежурный платежей',min:10,pct:20,window:10,fix:'Проверить платёжный шлюз и статусы операций у банка. Исключить повторное списание.',client:'Не удалось открыть платёжную страницу. Деньги не списаны. Расчёт сохранён.'},
+ {name:'Выпуск после оплаты',owner:'Команды платежей и выпуска',limit:11,unit:'Минут после оплаты',condition:'Один подтверждённый платёж без полиса дольше 10 минут. Проверка каждую минуту.',fix:'Сверить заказ с банком и реестром договоров. Восстановить выпуск, сообщить статус клиенту.',client:'Платёж получен. Выпуск полиса задерживается. Повторно платить не нужно.'},
+ {name:'Доставка полиса',owner:'Команда выдачи полисов',limit:3,unit:'Полисов с ошибкой',low:true,condition:'От 3 разных полисов за 15 минут с ошибкой выдачи PDF или окончательным техническим сбоем отправки письма.',fix:'Проверить генерацию PDF, очередь писем и повторную доставку.'},
+ {name:'Приём событий',owner:'Команда мониторинга',limit:3,unit:'Пропущено сигналов',low:true,condition:'Пропущено 3 контрольных сигнала подряд. Ожидается один сигнал в минуту.',fix:'Проверить поступление событий, доступность Elastic и выполнение правил.'}
+]
+let selected=0, events=[], pendingOrder=false
+const createState=()=>({active:false,ack:false,above:0,below:0,n:40,a:0,source:'Госномер / VIN',sent:false})
+const states=rules.map(createState)
+const label=r=>r.low?'P2':'P1'
+function logEvent(text){
+ events.unshift({text,time:new Date().toLocaleTimeString('ru-RU')})
+}
+function evaluateRule(index,n,a){
+ const s=states[index],r=rules[index]
+ s.n=n;s.a=a
+ if(r.pct&&n<r.min){s.above=0;s.below=0;return}
+ const failed=r.pct?a*100>=r.pct*n:a>=r.limit
+ s.above=failed?s.above+1:0
+ s.below=failed?0:s.below+1
+ if(!s.active&&s.above>=(r.pct?2:1)){
+  s.active=true;s.ack=false;s.sent=false
+  logEvent(`${label(r)} · ${r.name} · ${r.owner} · ${reading(index)}`)
+ }else if(s.active&&s.below>=(index===4?1:2)){
+  s.active=false;s.ack=false
+  logEvent(r.name+' · '+(index===4?'Выпуск подтверждён':'Работа восстановлена')+' · '+r.owner)
+ }
+}
+function reading(i){
+ const s=states[i],r=rules[i]
+ return r.pct?`${i===2?s.source+' · ':''}${s.a} из ${s.n} попыток${s.n?' ('+(s.a*100/s.n).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%)':''}`:`${r.unit} — ${s.a}`
+}
+function numeric(title,id,value){
+ return `<label class="field">${title}<input id="${id}" type="number" min="0" max="1000000" step="1" required value="${value}"></label>`
+}
+function dashboard(){
+ const i=selected,r=rules[i],s=states[i]
+ const condition=r.pct?`От ${r.pct}% технических ошибок при ${r.min} и более попытках за ${r.window} мин. Две проверки подряд с интервалом в минуту.`:r.condition
+ let status=s.active?(s.ack?'В работе':'Алерт открыт'):'В норме'
+ if(r.pct&&s.n<r.min)status=s.active?'Алерт открыт · мало данных':'Мало данных'
+ else if(s.active&&s.below)status='Проверка восстановления · 1 из 2'
+ else if(!s.active&&s.above)status='Порог достигнут · 1 из 2'
+ app.innerHTML=`<div class="heading between"><h1>Мониторинг ОСАГО</h1>${button('reset','Сбросить демо','outline')}</div>
+ <div class="ops"><div class="stack"><section class="panel"><h2>Правила Elastic</h2><p>Симулятор для команды. Пороги предварительные, уведомления видны только здесь.</p>
+ ${rules.map((v,j)=>button('rule:'+j,`<span class="level">${label(v)}</span>${v.name}<span class="level ${states[j].active?'bad':states[j].above||v.pct&&states[j].n<v.min?'warn':'good'}">${states[j].active?'Сбой':states[j].above?'Порог':v.pct&&states[j].n<v.min?'Мало данных':'Норма'}</span>`,'signal '+(j===i?'selected':''))).join('')}</section>
+ <section class="panel"><h2>Журнал уведомлений</h2>${events.map(e=>`<div class="history"><time>${e.time}</time>${e.text}</div>`).join('')||'<p>Выберите правило и нажмите «Смоделировать сбой».</p>'}</section></div>
+ <section class="panel"><h2>${r.name}</h2><p>${condition}</p>
+ <div class="sim ${s.active?'bad':s.above||status==='Мало данных'?'warn':'good'}" role="status"><strong>${status}</strong><p>${reading(i)}</p>
+ ${s.active?`<p>${label(r)} · ${r.owner}</p><p>${r.fix}</p>${s.sent?'<p>Подключён резервный дежурный.</p>':''}`:''}</div>
+ ${s.active?`<div class="actions">${!s.ack?button('ack','Взять в работу','primary'):''}${button('recover',i===4?'Подтвердить выпуск':'Восстановить работу','secondary')}</div>
+ ${!r.low&&!s.ack&&!s.sent?button('escalate','Пропустить 10 минут без ответа','wide outline'):''}
+ ${r.client?`<details><summary>Что видит клиент</summary><p>${r.client}</p></details>`:''}`:
+ button('trigger','Смоделировать сбой','primary wide')}
+ <details ${s.manual?'open':''}><summary>Проверить свои значения</summary>
+ <form id="manual">${i===2?selector('service','Интеграция',['Госномер / VIN','Госуслуги'].map(t=>[t,t]),s.source):''}
+ <div class="inputs">${r.pct?numeric('Попыток','attempts',s.n):''}${numeric(r.unit||'Тех. ошибок','errors',s.a)}</div>
+ <button class="secondary wide">Выполнить одну проверку</button>
+ <p class="minor" style="margin-top:12px">${r.pct?'Повторите проверку, чтобы подтвердить порог. Ошибки ввода, отмены и отказы банка исключены.':'Используйте целые неотрицательные числа.'}</p></form></details>
+ <details><summary>Как обрабатывается сигнал</summary><p>${r.owner}. ${r.fix}</p><p>${r.low?'P2 — сообщение владельцу сервиса.':'P1 — срочно дежурному. Без подтверждения за 10 минут — резервному дежурному.'} Повторные события одного инцидента объединяются. ${i===4?'Случай закрывается после сверки заказа.':'Для закрытия нужны две успешные проверки.'}</p></details></section></div>`
+}
+function trigger(i){
+ evaluateRule(i,40,rules[i].limit||10)
+ if(rules[i].pct)evaluateRule(i,40,10)
+}
+function showFailure(i){
+ if(i===0)retryDraft=true
+ selected=i
+ if(i===3&&!saved.some(v=>same(v,quote))){saved.unshift({...quote,time:Date.now()});persist();render()}
+ popup(i===4?'Ожидаем полис':'Попробуйте ещё раз',`<p>${rules[i].client}</p>${button('ops','Посмотреть алерт команды','secondary wide')}`)
+}
+function confirmation(){
+ popup('Оплата прошла',`<p>Демонстрационная покупка завершена. В реальном сценарии после выпуска полис придёт на электронную почту.</p>${button('home','Вернуться к расчёту','primary wide')}`)
+}
+document.addEventListener('change',e=>{
+ if(e.target.id==='add'){quote.extra=e.target.checked;if(retryDraft)draft.extra=quote.extra;render();document.querySelector('#add').focus({preventScroll:true})}
+})
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='manual')return
+ e.preventDefault()
+ const form=e.target,s=states[selected],a=Number(form.errors.value),n=Number(form.attempts?.value||40)
+ if(rules[selected].pct&&a>n){form.errors.setCustomValidity('Ошибок больше, чем попыток');form.errors.reportValidity();return}
+ if(form.service&&form.service.value!==s.source){
+  if(s.active){popup('Сначала завершите инцидент','<p>Для смены интеграции восстановите её работу или сбросьте демо.</p>');form.service.value=s.source;return}
+  s.source=form.service.value;s.above=0
+ }
+ s.manual=true
+ evaluateRule(selected,n,a);dashboard()
+ if(pendingOrder&&!states[4].active){pendingOrder=false;confirmation()}
+})
+document.addEventListener('input',e=>{if(e.target.form?.id==='manual')e.target.form.errors.setCustomValidity('')})
+document.addEventListener('click',e=>{
+ const target=e.target.closest('button[data-act]')
+ if(!target)return
+ const [action,value]=target.dataset.act.split(':'),id=Number(value)
+ const s=states[selected],r=rules[selected]
+ switch(action){
+ case 'step':openStep(id);break
+ case 'mode':formData.mode=value;showJourney();break
+ case 'example':formData[formData.mode]=formData.mode==='plate'?'А 123 ВС 777':'Z94C241BBMR123456';showJourney();break
+ case 'find':findCar();break
+ case 'toDrivers': {
+  const field=document.getElementById('start')
+  if(!field.value||!field.validity.valid)problem('Выберите дату с 17.12.2026 по 14.02.2027.','start')
+  else openStep(3)
+  break
+ }
+ case 'manualDriver':formData.method='manual';showJourney();break
+ case 'esia':
+  if(states[2].active&&states[2].source==='Госуслуги'){problem('Госуслуги временно недоступны. Выберите ручной ввод.');break}
+  fillProfile();formData.method='esia';showJourney();break
+ case 'fillDriver':if(formData.method==='manual')fillProfile();formData.since=examples[0].since;showJourney();break
+ case 'price':priceFromForm();break
+ case 'sample':formData=seedForm();formData.method='manual';fillProfile();formData.since=examples[0].since;calculated=false;priceFromForm();break
+ case 'revise':
+  Object.assign(formData,{other:quote.other||0,separate:quote.separate||0,car:vehicles.indexOf(getCar(quote)),city:cities.indexOf(getCity(quote)),months:quote.months,start:getStart(quote),driver:quote.driver})
+  if(!formData.found||formData.car!==0){formData.found=false;formData.mode='manual'}
+  openStep(2);break
+ case 'close':modal.close();break
+ case 'home':case 'ops':case 'saved':
+  modal.close();view=action==='home'?clientPage:action;render();window.scrollTo(0,0);break
+ case 'edit':if(!retryDraft)draft={...quote};retryDraft=false;edit();break
+ case 'backedit':edit();break
+ case 'recalc':
+  draft.driver=+modal.querySelector('#driver').value;draft.months=+modal.querySelector('#period').value
+  if(same(draft,quote)){modal.querySelector('#hint').textContent='Выберите другой состав водителей или период использования.';break}
+  if(states[0].active)showFailure(0);else compare()
+  break
+ case 'apply':if(draft.time&&draft.time!==quote.time)formData=seedForm();retryDraft=false;quote={...draft};view=clientPage='home';calculated=true;modal.close();render();window.scrollTo(0,0);break
+ case 'save':save();break
+ case 'open':retryDraft=false;quote={...saved[id]};formData=seedForm();view=clientPage='home';calculated=true;render();window.scrollTo(0,0);break
+ case 'compare':draft={...saved[id]};compare();break
+ case 'delete':popup('Удалить расчёт?',`<p>${drivers[saved[id].driver]} · ${money(total(saved[id]))}</p>${button('remove:'+id,'Удалить из сохранённых','secondary wide')}`);break
+ case 'remove':saved.splice(id,1);persist();modal.close();render();break
+ case 'returnQuote':view=clientPage='home';render();window.scrollTo(0,0);break
+ case 'prevOrder':orderPage(1);break
+ case 'pay':if(pendingOrder)showFailure(4);else beginOrder();break
+ case 'charge':view=clientPage='home';render();window.scrollTo(0,0);if(states[4].active){pendingOrder=true;render();showFailure(4)}else confirmation();break
+ case 'rule':selected=id;dashboard();if(innerWidth<=760)app.querySelector('.ops > section').scrollIntoView();break
+ case 'trigger':trigger(selected);dashboard();break
+ case 'ack':s.ack=true;logEvent(r.name+' · Взято в работу · '+r.owner);dashboard();break
+ case 'escalate':s.sent=true;logEvent(r.name+' · Через 10 мин направлено резервному дежурному');dashboard();break
+ case 'recover':
+  evaluateRule(selected,40,0);if(selected!==4)evaluateRule(selected,40,0);dashboard();break
+ case 'reset':retryDraft=false;states.forEach((v,i)=>states[i]=createState());events=[];pendingOrder=false;selected=0;dashboard();break
+ }
+ if(pendingOrder&&!states[4].active){pendingOrder=false;popup('Полис выпущен','<p>Статус заказа обновлён. Повторная оплата не требуется.</p>'+button('home','Вернуться к расчёту','primary wide'))}
+})
+render()
+</script></body></html>
